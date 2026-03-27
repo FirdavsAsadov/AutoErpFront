@@ -4,6 +4,8 @@
       <h1 class="title">AutoERP</h1>
       <p class="subtitle">Sign in to your account</p>
 
+      <div v-if="unauthorized" class="warn-msg">Your session has expired. Please sign in again.</div>
+
       <form @submit.prevent="handleLogin" class="form">
         <div class="field">
           <label for="username">Username</label>
@@ -49,6 +51,7 @@ const authStore = useAuthStore()
 const form = ref({ username: '', password: '' })
 const loading = ref(false)
 const error = ref('')
+const unauthorized = ref(new URLSearchParams(window.location.search).get('reason') === 'unauthorized')
 
 async function handleLogin() {
   error.value = ''
@@ -126,6 +129,16 @@ async function handleLogin() {
 .field input:focus {
   border-color: #60a5fa;
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+
+.warn-msg {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 4px;
 }
 
 .error-msg {
