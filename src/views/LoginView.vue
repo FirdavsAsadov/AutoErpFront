@@ -1,174 +1,51 @@
-<template>
-  <div class="login-page">
-    <div class="login-card">
-      <h1 class="title">AutoERP</h1>
-      <p class="subtitle">Sign in to your account</p>
-
-      <div v-if="unauthorized" class="warn-msg">Your session has expired. Please sign in again.</div>
-
-      <form @submit.prevent="handleLogin" class="form">
-        <div class="field">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            v-model="form.username"
-            type="text"
-            placeholder="Enter username"
-            required
-            autocomplete="username"
-          />
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            v-model="form.password"
-            type="password"
-            placeholder="Enter password"
-            required
-            autocomplete="current-password"
-          />
-        </div>
-
-        <div v-if="error" class="error-msg">{{ error }}</div>
-
-        <button type="submit" class="submit-btn" :disabled="loading">
-          <span v-if="loading">Signing in...</span>
-          <span v-else>Sign In</span>
-        </button>
-      </form>
-    </div>
-  </div>
-</template>
-
 <script setup>
-import { ref } from 'vue'
-import { useAuthStore } from '../stores/auth'
+import { computed, defineAsyncComponent, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/store/auth'
+import { errorMessage } from '@/utils/errors'
+import FormField from '@/components/ui/FormField.vue'
 
-const authStore = useAuthStore()
+const CarViewer = defineAsyncComponent(() => import('@/components/car/CarViewer.vue'))
 
-const form = ref({ username: '', password: '' })
-const loading = ref(false)
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+const form = reactive({ username: '', password: '' })
+const busy = ref(false)
 const error = ref('')
-const unauthorized = ref(new URLSearchParams(window.location.search).get('reason') === 'unauthorized')
+const expired = computed(() => route.query.reason === 'expired' && !error.value)
 
-async function handleLogin() {
+async function signIn() {
+  busy.value = true
   error.value = ''
-  loading.value = true
   try {
-    await authStore.login(form.value)
+    await auth.login(form)
+    const target = route.query.redirect
+    await router.push(typeof target === 'string' && /^\/(?![/\\])/.test(target) ? target : '/')
   } catch (err) {
-    error.value = err.response?.data?.message || err.response?.data || 'Invalid username or password.'
+    const rejected = [400, 401, 404].includes(err.response?.status)
+    error.value = rejected ? 'Wrong username or password.' : errorMessage(err)
   } finally {
-    loading.value = false
+    busy.value = false
   }
 }
 </script>
 
-<style scoped>
-.login-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #f0f2f5;
-}
-
-.login-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 40px 36px;
-  width: 100%;
-  max-width: 380px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-}
-
-.title {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1e293b;
-  text-align: center;
-  margin-bottom: 6px;
-}
-
-.subtitle {
-  text-align: center;
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 28px;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.field input {
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.field input:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
-}
-
-.warn-msg {
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  color: #92400e;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-
-.error-msg {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 13px;
-}
-
-.submit-btn {
-  background: #3b82f6;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-  margin-top: 4px;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: #2563eb;
-}
-
-.submit-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-</style>
+<template>
+  <main class="grid min-h-dvh grid-rows-[38dvh_1fr] lg:grid-cols-[1fr_30rem] lg:grid-rows-1">
+    <CarViewer decorative class="size-full" />
+    <section class="flex flex-col justify-center border-line bg-panel px-6 py-10 max-lg:border-t sm:px-14 lg:border-l">
+      <form class="mx-auto w-full max-w-sm space-y-5" @submit.prevent="signIn">
+        <div>
+          <h1 class="text-5xl">AutoERP</h1>
+          <p class="mt-2 text-muted">Sign in to manage your parts and stock.</p>
+        </div>
+        <p v-if="expired" class="rounded-md bg-raised px-3 py-2.5" role="status">Your session has ended. Sign in again to carry on.</p>
+        <FormField label="Username"><input v-model.trim="form.username" class="field" required autocomplete="username" autofocus /></FormField>
+        <FormField label="Password"><input v-model="form.password" class="field" type="password" required autocomplete="current-password" /></FormField>
+        <p v-if="error" class="text-bad" role="alert">{{ error }}</p>
+        <button class="btn btn-primary w-full" :disabled="busy">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
+      </form>
+    </section>
+  </main>
+</template>

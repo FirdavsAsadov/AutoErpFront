@@ -1,77 +1,38 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginView from '../views/LoginView.vue'
-import DashboardView from '../views/DashboardView.vue'
-import CarTypesView from '../views/CarTypesView.vue'
-import ProductsView from '../views/ProductsView.vue'
-import ProductTypesView from '../views/ProductTypesView.vue'
-import ReasonTypesView from '../views/ReasonTypesView.vue'
-import UsersView from '../views/UsersView.vue'
-import InventoryLogsView from '../views/InventoryLogsView.vue'
-
-const routes = [
-  {
-    path: '/login',
-    name: 'Login',
-    component: LoginView,
-  },
-  {
-    path: '/',
-    component: () => import('../components/AppLayout.vue'),
-    meta: { requiresAuth: true },
-    children: [
-      {
-        path: '',
-        name: 'Dashboard',
-        component: DashboardView,
-      },
-      {
-        path: 'car-types',
-        name: 'CarTypes',
-        component: CarTypesView,
-      },
-      {
-        path: 'products',
-        name: 'Products',
-        component: ProductsView,
-      },
-      {
-        path: 'product-types',
-        name: 'ProductTypes',
-        component: ProductTypesView,
-      },
-      {
-        path: 'reason-types',
-        name: 'ReasonTypes',
-        component: ReasonTypesView,
-      },
-      {
-        path: 'users',
-        name: 'Users',
-        component: UsersView,
-      },
-      {
-        path: 'inventory-logs',
-        name: 'InventoryLogs',
-        component: InventoryLogsView,
-      },
-    ],
-  },
-]
+import { useAuthStore } from '@/store/auth'
 
 const router = createRouter({
   history: createWebHistory(),
-  routes,
+  routes: [
+    { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { title: 'Sign in' } },
+    {
+      path: '/',
+      component: () => import('@/layouts/AppLayout.vue'),
+      meta: { requiresAuth: true },
+      children: [
+        { path: '', name: 'dashboard', component: () => import('@/views/DashboardView.vue'), meta: { title: 'Dashboard' } },
+        { path: 'products', name: 'products', component: () => import('@/views/ProductsView.vue'), meta: { title: 'Products' } },
+        { path: 'product-types', name: 'product-types', component: () => import('@/views/ProductTypesView.vue'), meta: { title: 'Product types' } },
+        { path: 'car-types', name: 'car-types', component: () => import('@/views/CarTypesView.vue'), meta: { title: 'Car types' } },
+        { path: 'inventory-logs', name: 'inventory-logs', component: () => import('@/views/InventoryLogsView.vue'), meta: { title: 'Inventory logs' } },
+        { path: 'reason-types', name: 'reason-types', component: () => import('@/views/ReasonTypesView.vue'), meta: { title: 'Reason types' } },
+        { path: 'users', name: 'users', component: () => import('@/views/UsersView.vue'), meta: { title: 'Users' } },
+      ],
+    },
+    { path: '/:path(.*)*', redirect: '/' },
+  ],
 })
 
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
-    next('/login')
-  } else if (to.path === '/login' && token) {
-    next('/')
-  } else {
-    next()
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+  if (auth.isSignedIn && auth.isExpired()) {
+    auth.clear()
+    if (to.meta.requiresAuth) return { name: 'login', query: { reason: 'expired', redirect: to.fullPath } }
   }
+  if (to.meta.requiresAuth && !auth.isSignedIn) return { name: 'login', query: { redirect: to.fullPath } }
+  if (to.name === 'login' && auth.isSignedIn) return { name: 'dashboard' }
 })
+
+router.afterEach((to) => { document.title = `${to.meta.title} | AutoERP` })
 
 export default router

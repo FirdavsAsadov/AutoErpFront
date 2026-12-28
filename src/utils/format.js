@@ -1,0 +1,10 @@
+const money = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const whole = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
+const dateTime = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+const shortDay = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' })
+
+export const formatMoney = (value) => (value == null ? '–' : money.format(value))
+export const formatNumber = (value) => (value == null ? '–' : whole.format(value))
+export const formatChange = (value) => (value > 0 ? `+${whole.format(value)}` : whole.format(value).replace('-', '−'))
+export const formatDateTime = (value) => (value ? dateTime.format(new Date(value)) : '–')
+export const formatDay = (date) => shortDay.format(date)

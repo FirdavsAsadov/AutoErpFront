@@ -1,22 +1,8 @@
+<script setup>
+import ToastStack from '@/components/ui/ToastStack.vue'
+</script>
+
 <template>
-  <router-view />
+  <RouterView />
+  <ToastStack />
 </template>
-
-<style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f0f2f5;
-  color: #333;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-</style>
