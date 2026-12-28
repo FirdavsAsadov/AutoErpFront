@@ -1,20 +1,14 @@
 import { http } from './http'
 import { unwrapList } from './resource'
 
-// The log DTO is not documented, so accept both flat and nested shapes here, in one place.
-function normalize(log) {
-  return {
-    id: log.id,
-    productId: log.productId ?? log.product?.id,
-    productName: log.productName ?? log.product?.name,
-    userId: log.userId ?? log.user?.id,
-    userName: log.userName ?? log.username ?? log.user?.username,
-    reasonTypeId: log.reasonTypeId ?? log.reasonType?.id,
-    reason: log.reasonTypeName ?? log.reasonName ?? log.reasonType?.name ?? log.reason,
-    change: Number(log.quantityChange ?? log.changeQuantity ?? log.changeAmount ?? log.quantity ?? 0),
-    date: log.createdAt ?? log.createdDate ?? log.date ?? log.timestamp,
-  }
-}
+const normalize = (log) => ({
+  id: log.id,
+  productId: log.productId,
+  userId: log.userId,
+  reasonTypeId: log.reasonTypeId,
+  change: log.quantityChanged,
+  date: log.createdOn,
+})
 
 const fetchLogs = async (path) => unwrapList((await http.get(path)).data).map(normalize)
 

@@ -56,7 +56,7 @@ const movement = computed(() => {
 const stockValue = computed(() => {
   const totals = new Map()
   for (const product of products.items) {
-    const name = product.productTypeName ?? product.productType?.name ?? productTypes.find(product.productTypeId)?.name ?? 'No type'
+    const name = productTypes.find(product.productTypeId)?.name ?? 'No type'
     totals.set(name, (totals.get(name) ?? 0) + product.stockQuantity * product.purchasePrice)
   }
   const sorted = [...totals].sort((a, b) => b[1] - a[1])
@@ -65,7 +65,7 @@ const stockValue = computed(() => {
 })
 
 const totalValue = computed(() => stockValue.value.reduce((sum, [, value]) => sum + value, 0))
-const productName = (log) => log.productName ?? products.byId.get(log.productId)?.name ?? `Product ${log.productId}`
+const productName = (log) => products.byId.get(log.productId)?.name ?? `Product ${log.productId}`
 
 function openPart(part) {
   if (part) router.push({ name: 'products', query: { part } })
@@ -166,7 +166,7 @@ onMounted(() => {
         <ul class="divide-y divide-line">
           <li v-for="log in logs.slice(0, 6)" :key="log.id" class="grid grid-cols-[3.5rem_1fr_auto] gap-3 px-4 py-2.5">
             <span class="font-semibold tabular-nums" :class="log.change > 0 ? 'text-good' : 'text-low'">{{ formatChange(log.change) }}</span>
-            <span class="min-w-0"><span class="font-medium">{{ productName(log) }}</span> <span class="text-muted">{{ log.reason ?? reasonTypes.find(log.reasonTypeId)?.name }}</span></span>
+            <span class="min-w-0"><span class="font-medium">{{ productName(log) }}</span> <span class="text-muted">{{ reasonTypes.find(log.reasonTypeId)?.name }}</span></span>
             <span class="text-muted">{{ formatDateTime(log.date) }}</span>
           </li>
         </ul>

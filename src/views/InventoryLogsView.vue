@@ -43,9 +43,9 @@ async function load() {
   }
 }
 
-const productName = (log) => log.productName ?? products.byId.get(log.productId)?.name ?? `Product ${log.productId}`
-const userName = (log) => log.userName ?? users.find(log.userId)?.username ?? '–'
-const reason = (log) => log.reason ?? reasonTypes.find(log.reasonTypeId)?.name ?? '–'
+const productName = (log) => products.byId.get(log.productId)?.name ?? `Product ${log.productId}`
+const userName = (log) => users.find(log.userId)?.username ?? '–'
+const reason = (log) => reasonTypes.find(log.reasonTypeId)?.name ?? '–'
 
 watch([productId, userId], load)
 onMounted(() => {
@@ -65,7 +65,7 @@ onMounted(() => {
       </select>
       <select class="field w-full sm:w-44" aria-label="User" :value="userId" @change="filterBy('user', $event.target.value)">
         <option value="">All users</option>
-        <option v-for="user in users.items" :key="user.id" :value="String(user.id)">{{ user.username ?? user.userName }}</option>
+        <option v-for="user in users.items" :key="user.id" :value="String(user.id)">{{ user.username }}</option>
       </select>
     </div>
 

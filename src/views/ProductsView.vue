@@ -29,8 +29,8 @@ const deleting = ref(null)
 const selected = computed(() => products.items.find((product) => String(product.id) === route.query.selected) ?? null)
 const partFilter = computed(() => (PART_BY_KEY[route.query.part] ? route.query.part : null))
 const activePart = computed(() => partFilter.value ?? (selected.value ? partMap.partOf(selected.value) : null))
-const typeIdOf = (product) => product.productTypeId ?? product.productType?.id
-const typeName = (product) => product.productTypeName ?? product.productType?.name ?? productTypes.find(product.productTypeId)?.name ?? '–'
+const typeIdOf = (product) => product.productTypeId
+const typeName = (product) => productTypes.find(product.productTypeId)?.name ?? '–'
 
 const rows = computed(() => {
   const query = search.value.trim().toLowerCase()
@@ -164,7 +164,7 @@ onMounted(() => productTypes.load())
                 >
                   <td>
                     <button class="text-left font-medium" :aria-pressed="selected?.id === product.id" @click.stop="selectProduct(product)">{{ product.name }}</button>
-                    <div class="text-sm text-muted">{{ product.sku }}</div>
+                    <div class="text-sm text-muted">{{ product.sku }}<span v-if="!product.isActive">, inactive</span></div>
                   </td>
                   <td class="text-muted max-sm:hidden">{{ typeName(product) }}</td>
                   <td class="text-right tabular-nums max-sm:hidden">{{ formatMoney(product.purchasePrice) }}</td>
@@ -188,6 +188,6 @@ onMounted(() => productTypes.load())
     </div>
 
     <ProductForm v-if="form" :product="form.id ? form : null" :initial-part="partFilter" @close="form = null" @saved="onSaved" />
-    <ConfirmDelete v-if="deleting" :name="deleting.name" :action="() => removeProduct(deleting)" @close="deleting = null" />
+    <ConfirmDelete v-if="deleting" :name="deleting.name" warning="Its inventory logs will be deleted too." :action="() => removeProduct(deleting)" @close="deleting = null" />
   </div>
 </template>

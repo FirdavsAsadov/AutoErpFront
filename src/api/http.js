@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5227'
+// Empty by default: requests go to /api on this origin, which the dev server forwards to the backend.
+export const API_URL = import.meta.env.VITE_API_URL ?? ''
 export const TOKEN_KEY = 'autoerp.token'
 
 export const http = axios.create({ baseURL: `${API_URL}/api`, timeout: 15000 })

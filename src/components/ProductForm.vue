@@ -21,15 +21,20 @@ const partMap = usePartMapStore()
 const toast = useToastStore()
 
 const source = props.product ?? {}
+const today = new Date().toLocaleDateString('sv')
+// The backend stores year 1 when no purchase date was sent.
+const purchasedOn = source.lastPurchaseDate?.startsWith('0001') ? today : (source.lastPurchaseDate?.slice(0, 10) ?? today)
 const form = reactive({
   name: source.name ?? '',
   sku: source.sku ?? '',
-  carTypeId: source.carTypeId ?? source.carType?.id ?? '',
-  productTypeId: source.productTypeId ?? source.productType?.id ?? '',
+  carTypeId: '',
+  productTypeId: source.productTypeId ?? '',
   purchasePrice: source.purchasePrice ?? '',
   salePrice: source.salePrice ?? '',
   stockQuantity: source.stockQuantity ?? 0,
   minStock: source.minStock ?? 0,
+  lastPurchaseDate: purchasedOn,
+  isActive: source.isActive ?? true,
 })
 const chosenPart = ref(props.product ? (partMap.partOf(props.product) ?? '') : props.initialPart)
 const part = computed({
@@ -52,7 +57,9 @@ function onCarTypeChange() {
 async function save() {
   busy.value = true
   error.value = ''
-  const body = Object.fromEntries(Object.entries(form).filter(([, value]) => value !== ''))
+  // The car type only narrows the product type list. The date needs a time zone or PostgreSQL rejects it.
+  const { carTypeId, ...fields } = form
+  const body = { ...fields, lastPurchaseDate: `${form.lastPurchaseDate}T00:00:00Z` }
   try {
     const id = await products.save(source.id, body)
     if (id != null) partMap.assign(id, part.value || null)
@@ -93,6 +100,8 @@ onMounted(async () => {
         <FormField label="Sale price" :hint="sellsAtLoss ? 'This is below the purchase price.' : ''"><input v-model.number="form.salePrice" class="field" type="number" min="0" step="0.01" required /></FormField>
         <FormField label="In stock"><input v-model.number="form.stockQuantity" class="field" type="number" min="0" step="1" required /></FormField>
         <FormField label="Minimum stock" hint="You are alerted when stock falls to this level."><input v-model.number="form.minStock" class="field" type="number" min="0" step="1" required /></FormField>
+        <FormField label="Last purchase"><input v-model="form.lastPurchaseDate" class="field" type="date" required /></FormField>
+        <label class="flex items-center gap-2 self-center font-medium sm:pt-5"><input v-model="form.isActive" type="checkbox" class="size-4 accent-(--accent)" />Active, include in low stock alerts</label>
         <FormField class="sm:col-span-2" label="Place on the car" hint="Suggested from the name. This is saved in this browser only.">
           <select v-model="part" class="field">
             <option value="">Not shown on the car</option>

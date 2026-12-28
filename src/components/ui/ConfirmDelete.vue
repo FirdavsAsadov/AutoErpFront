@@ -6,6 +6,7 @@ import ModalDialog from './ModalDialog.vue'
 
 const props = defineProps({
   name: { type: String, required: true },
+  warning: { type: String, default: '' },
   action: { type: Function, required: true },
 })
 const emit = defineEmits(['close'])
@@ -31,7 +32,7 @@ async function confirm() {
 <template>
   <ModalDialog :title="`Delete ${name}?`" @close="emit('close')">
     <div class="p-5">
-      <p>This can't be undone.</p>
+      <p>{{ warning }} This can't be undone.</p>
       <p v-if="error" class="mt-3 text-bad" role="alert">{{ error }}</p>
       <div class="mt-5 flex justify-end gap-2">
         <button class="btn btn-quiet" @click="emit('close')">Keep it</button>

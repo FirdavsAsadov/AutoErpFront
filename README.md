@@ -9,7 +9,9 @@ npm install
 npm run dev
 ```
 
-Opens on http://localhost:5173 and calls the API at http://localhost:5227. To use another API address, copy `.env.example` to `.env.local` and change `VITE_API_URL`. The API must allow the frontend's origin (CORS).
+Opens on http://localhost:5173. The dev server forwards `/api` to the backend at http://localhost:5227, so the backend needs no CORS setup for local work.
+
+To call an API at another address, copy `.env.example` to `.env.local` and change `VITE_API_URL`. That API must allow the frontend's origin (CORS).
 
 ## Structure
 
