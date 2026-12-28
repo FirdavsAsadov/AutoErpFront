@@ -1,4 +1,7 @@
-import api from './axios'
+import { http } from './http'
+import { createResource, unwrapList } from './resource'
 
-export const getProducts = () => api.get('/Products')
-export const createProduct = (data) => api.post('/Products', data)
+export const productsApi = {
+  ...createResource('/Products'),
+  lowStock: async () => unwrapList((await http.get('/Products/low-stock')).data),
+}

@@ -1,4 +1,3 @@
-import api from './axios'
+import { createResource } from './resource'
 
-export const getProductTypes = () => api.get('/ProductTypes')
-export const createProductType = (data) => api.post('/ProductTypes', data)
+export const productTypesApi = createResource('/ProductTypes')

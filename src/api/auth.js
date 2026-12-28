@@ -1,3 +1,5 @@
-import api from './axios'
+import { http } from './http'
 
-export const login = (credentials) => api.post('/Auth/login', credentials)
+export const authApi = {
+  login: async (credentials) => (await http.post('/Auth/login', credentials)).data,
+}
